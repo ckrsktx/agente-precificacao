@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agente de Precificação - Confecção Têxtil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f7;
+            color: #1d1d1f;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.95em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            font-size: 1.3em;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        h3 {
+            font-size: 1.1em;
+            margin-bottom: 12px;
+            color: #555;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .container {
+                padding: 8px;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .description {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-calcular {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn-calcular:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-calcular:active {
+            transform: translateY(0);
+        }
+
+        .resultado {
+            display: none;
+        }
+
+        .resultado.show {
+            display: block;
+        }
+
+        .preco-destaque {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .preco-destaque h3 {
+            color: white;
+            font-size: 1.5em;
+            margin-bottom: 8px;
+        }
+
+        .preco-destaque .valor {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .preco-destaque .subtitulo {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f5f5f7;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .total-row {
+            background: #f5f5f7;
+            font-weight: bold;
+        }
+
+        .epoca-bloco {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .epoca-bloco:last-child {
+            border-bottom: none;
+        }
+
+        .epoca-bloco h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+        }
+
+        .epoca-bloco .estrategia {
+            font-style: italic;
+            color: #666;
+            margin-top: 12px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .guia-markup {
+            margin-top: 20px;
+        }
+
+        .markup-item {
+            background: #f9f9f9;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #667eea;
+        }
+
+        .markup-item h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .markup-item .titulo {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .markup-item .descricao {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .btn-download {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-top: 16px;
+            transition: background 0.3s;
+        }
+
+        .btn-download:hover {
+            background: #5568d3;
+        }
+
+        .info-custo-unitario {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #ffc107;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #888;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🧵 Agente de Precificação</h1>
+        <p class="subtitle">Confecção Têxtil - Calcule o preço ideal das suas peças</p>
+    </header>
+
+    <div class="container">
+        <!-- Formulário de Entrada -->
+        <div class="section">
+            <h2>📝 Informe os custos do lote</h2>
+            
+            <div class="form-grid">
+                <!-- Coluna 1: Tecido e Produção -->
+                <div>
+                    <h3>Tecido e Lote</h3>
+                    
+                    <div class="form-group">
+                        <label for="custo_tecido">Custo total do tecido (R$)</label>
+                        <p class="description">Valor total gasto com tecido, ribana e frete.</p>
+                        <input type="number" id="custo_tecido" min="0" step="0.01" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="qtd_pecas">Quantidade de peças no lote</label>
+                        <p class="description">Total de peças produzidas com esse material.</p>
+                        <input type="number" id="qtd_pecas" min="1" step="1" value="1">
+                    </div>
+
+                    <h3>Produção</h3>
+                    
+                    <div class="form-group">
+                        <label for="custo_corte">Corte e Costura (R$)</label>
+                        <p class="description">Custo total da mão de obra de corte e costura.</p>
+                        <input type="number" id="custo_corte" min="0" step="0.01" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="custo_estampas">Estampas (R$)</label>
+                        <p class="description">Custo total das estampas (silk, DTF, sublimação).</p>
+                        <input type="number" id="custo_estampas" min="0" step="0.01" value="0">
+                    </div>
+                </div>
+
+                <!-- Coluna 2: Aviamentos -->
+                <div>
+                    <h3>Aviamentos</h3>
+                    
+                    <div class="form-group">
+                        <label for="custo_tags">Tags (R$)</label>
+                        <p class="description">Custo total das tags de composição e tamanho.</p>
+                        <input type="number" id="custo_tags" min="0" step="0.01" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="custo_adesivos">Adesivos (R$)</label>
+                        <p class="description">Custo total dos adesivos de marca.</p>
+                        <input type="number" id="custo_adesivos" min="0" step="0.01" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="custo_embalagem">Embalagem (R$)</label>
+                        <p class="description">Custo total de embalagens plásticas, caixas e sacolas.</p>
+                        <input type="number" id="custo_embalagem" min="0" step="0.01" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-calcular" onclick="calcular()">🧮 Calcular Precificação</button>
+        </div>
+
+        <!-- Resultados -->
+        <div id="resultado" class="resultado">
+            <!-- Preço em Destaque -->
+            <div class="preco-destaque">
+                <h3>💰 Preço Sugerido</h3>
+                <div class="valor" id="preco_sugerido">R$ 0,00</div>
+                <p class="subtitulo" id="markup_info">Markup de 2,5x</p>
+            </div>
+
+            <!-- Resumo de Custos -->
+            <div class="section">
+                <h2>📊 Resumo de Custos</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th style="text-align: right;">Total</th>
+                            <th style="text-align: right;">Por peça</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela_custos">
+                    </tbody>
+                </table>
+                <div class="info-custo-unitario" id="info_lote">
+                </div>
+            </div>
+
+            <!-- Preços por Época -->
+            <div class="section">
+                <h2> Preços por Época do Ano</h2>
+                <div id="epocas_container">
+                </div>
+            </div>
+
+            <!-- Guia de Markup -->
+            <div class="section">
+                <h2> Quando usar cada faixa de preço</h2>
+                <div class="info-custo-unitario" id="info_custo_unitario">
+                </div>
+                <div class="guia-markup" id="guia_markup">
+                </div>
+            </div>
+
+            <!-- Download JSON -->
+            <div class="section">
+                <h2>💾 Exportar Dados</h2>
+                <p>Baixe o relatório completo em formato JSON:</p>
+                <a href="#" id="btn_download" class="btn-download">📥 Baixar JSON</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Agente de Precificação - Confecção Têxtil</p>
+    </footer>
+
+    <script>
+        // Dados das épocas
+        const EPOCAS = [
+            {
+                nome: "Verão / Jan-Fev",
+                emoji: "️",
+                liquidação: 1.6,
+                normal: 2.2,
+                acimaMedia: 2.7,
+                premium: 3.2,
+                estrategia: "Liquidação de verão. Promo forte para girar estoque parado. Normal abaixo da média por causa da concorrência."
+            },
+            {
+                nome: "Outono / Mar-Mai",
+                emoji: "",
+                liquidação: 1.9,
+                normal: 2.5,
+                acimaMedia: 3.2,
+                premium: 3.8,
+                estrategia: "Transição + Dia das Mães. Demanda moderada, oportunidade de vender no preço cheio."
+            },
+            {
+                nome: "Inverno / Jun-Ago",
+                emoji: "❄️",
+                liquidação: 1.9,
+                normal: 2.6,
+                acimaMedia: 3.3,
+                premium: 4.0,
+                estrategia: "Alta temporada. Peças mais caras, maior margem em lançamentos de coleção."
+            },
+            {
+                nome: "Primavera / Set-Out",
+                emoji: "🌸",
+                liquidação: 1.8,
+                normal: 2.5,
+                acimaMedia: 3.1,
+                premium: 3.6,
+                estrategia: "Renovação + Dia das Crianças. Preço normal em novidades, promo moderada."
+            },
+            {
+                nome: "Black Friday (Nov)",
+                emoji: "",
+                liquidação: 1.5,
+                normal: 2.3,
+                acimaMedia: 2.8,
+                premium: 3.3,
+                estrategia: "Desconto agressivo. Menor markup promocional do ano, foco em volume."
+            },
+            {
+                nome: "Natal (Dez)",
+                emoji: "🎄",
+                liquidação: 2.0,
+                normal: 2.7,
+                acimaMedia: 3.5,
+                premium: 4.5,
+                estrategia: "Maior volume do ano. Máxima margem em peças exclusivas e kits de presente."
+            }
+        ];
+
+        // Guia de markup
+        const GUIA_MARKUP = [
+            {
+                faixa: "1.5x a 1.9x",
+                titulo: "Liquidação agressiva",
+                descricao: "Use quando: fim de estação, queima de estoque, produto encalhado ou Black Friday. Preço abaixo da média do mercado — margem apertada, mas gira estoque rápido. Não use como preço habitual."
+            },
+            {
+                faixa: "2.2x a 2.7x",
+                titulo: "Preço normal / referência",
+                descricao: "Use quando: venda no dia a dia da loja, preço cheio sem promoção. Cobre custos e garante lucro saudável. Se o preço médio do mercado está próximo deste valor, é o ideal para vender com consistência."
+            },
+            {
+                faixa: "2.8x a 3.5x",
+                titulo: "Acima da média",
+                descricao: "Use quando: peça exclusiva, lançamento, edição limitada, material premium ou público que valoriza marca. Só funciona com diferenciação clara: design, qualidade, storytelling da marca."
+            },
+            {
+                faixa: "3.6x a 4.5x",
+                titulo: "Premium máximo",
+                descricao: "Use quando: coleção cápsula, peça de grife, Natal, demanda altíssima com estoque limitado. Funciona apenas se a marca já tem posicionamento de valor. Justificado por escassez e percepção de exclusividade."
+            }
+        ];
+
+        function calcular() {
+            // Pegar valores dos inputs
+            const custoTecido = parseFloat(document.getElementById('custo_tecido').value) || 0;
+            const qtdPecas = parseInt(document.getElementById('qtd_pecas').value) || 1;
+            const custoCorte = parseFloat(document.getElementById('custo_corte').value) || 0;
+            const custoEstampas = parseFloat(document.getElementById('custo_estampas').value) || 0;
+            const custoTags = parseFloat(document.getElementById('custo_tags').value) || 0;
+            const custoAdesivos = parseFloat(document.getElementById('custo_adesivos').value) || 0;
+            const custoEmbalagem = parseFloat(document.getElementById('custo_embalagem').value) || 0;
+
+            if (qtdPecas <= 0) {
+                alert('A quantidade de peças deve ser maior que zero.');
+                return;
+            }
+
+            // Calcular custos unitários
+            const tecUnit = custoTecido / qtdPecas;
+            const corteUnit = custoCorte / qtdPecas;
+            const estUnit = custoEstampas / qtdPecas;
+            const tagUnit = custoTags / qtdPecas;
+            const adeUnit = custoAdesivos / qtdPecas;
+            const embUnit = custoEmbalagem / qtdPecas;
+            const custoUnit = tecUnit + corteUnit + estUnit + tagUnit + adeUnit + embUnit;
+            const custoTotal = custoUnit * qtdPecas;
+            const precoBase = custoUnit * 2.5;
+
+            // Mostrar resultado
+            document.getElementById('resultado').classList.add('show');
+
+            // Preço sugerido
+            document.getElementById('preco_sugerido').textContent = `R$ ${precoBase.toFixed(2).replace('.', ',')}`;
+            document.getElementById('markup_info').textContent = `Markup de 2,5x sobre o custo unitário de R$ ${custoUnit.toFixed(2).replace('.', ',')}`;
+
+            // Tabela de custos
+            const tbody = document.getElementById('tabela_custos');
+            tbody.innerHTML = `
+                <tr>
+                    <td>Tecido (com frete)</td>
+                    <td style="text-align: right;">R$ ${custoTecido.toFixed(2).replace('.', ',')}</td>
+                    <td style="text-align: right;">R$ ${tecUnit.toFixed(2).replace('.', ',')}</td>
+                </tr>
+                <tr>
+                    <td>Corte e Costura</td>
+                    <td style="text-align: right;">R$ ${custoCorte.toFixed(2).replace('.', ',')}</td>
+                    <td style="text-align: right;">R$ ${corteUnit.toFixed(2).replace('.', ',')}</td>
+                </tr>
+                <tr>
+                    <td>Estampas</td>
+                    <td style="text-align: right;">R$ ${custoEstampas.toFixed(2).replace('.', ',')}</td>
+                    <td style="text-align: right;">R$ ${estUnit.toFixed(2).replace('.', ',')}</td>
+                </tr>
+                <tr>
+                    <td>Tags</td>
+                    <td style="text-align: right;">R$ ${custoTags.toFixed(2).replace('.', ',')}</td>
+                    <td style="text-align: right;">R$ ${tagUnit.toFixed(2).replace('.', ',')}</td>
+                </tr>
+                <tr>
+                    <td>Adesivos</td>
+                    <td style="text-align: right;">R$ ${custoAdesivos.toFixed(2).replace('.', ',')}</td>
+                    <td style="text-align: right;">R$ ${adeUnit.toFixed(2).replace('.', ',')}</td>
+                </tr>
+                <tr>
+                    <td>Embalagem</td>
+                    <td style="text-align: right;">R$ ${custoEmbalagem.toFixed(2).replace('.', ',')}</td>
+                    <td style="text-align: right;">R$ ${embUnit.toFixed(2).replace('.', ',')}</td>
+                </tr>
+                <tr class="total-row">
+                    <td>TOTAL</td>
+                    <td style="text-align: right;">R$ ${custoTotal.toFixed(2).replace('.', ',')}</td>
+                    <td style="text-align: right;">R$ ${custoUnit.toFixed(2).replace('.', ',')}</td>
+                </tr>
+            `;
+
+            // Info do lote
+            document.getElementById('info_lote').innerHTML = `<strong>Lote de ${qtdPecas} peças</strong> | Custo unitário: <strong>R$ ${custoUnit.toFixed(2).replace('.', ',')}</strong>`;
+
+            // Épocas
+            const epocasContainer = document.getElementById('epocas_container');
+            epocasContainer.innerHTML = '';
+
+            EPOCAS.forEach(epoca => {
+                const pLiq = custoUnit *epoca.liquidação;
+                const pNorm = custoUnit *epoca.normal;
+                const pAci = custoUnit *epoca.acimaMedia;
+                const pPrem = custoUnit *epoca.premium;
+
+                const epocaBloco = document.createElement('div');
+                epocaBloco.className = 'epoca-bloco';
+                epocaBloco.innerHTML = `
+                    <h3>${epoca.emoji} ${epoca.nome}</h3>
+                    <table>
+                        <tr>
+                            <td>🔥 Liquidação (${epoca.liquidação}x)</td>
+                            <td style="text-align: right; font-weight: bold;">R$ ${pLiq.toFixed(2).replace('.', ',')}</td>
+                        </tr>
+                        <tr>
+                            <td>✅ Normal (${epoca.normal}x)</td>
+                            <td style="text-align: right; font-weight: bold;">R$ ${pNorm.toFixed(2).replace('.', ',')}</td>
+                        </tr>
+                        <tr>
+                            <td>️ Acima da média (${epoca.acimaMedia}x)</td>
+                            <td style="text-align: right; font-weight: bold;">R$ ${pAci.toFixed(2).replace('.', ',')}</td>
+                        </tr>
+                        <tr>
+                            <td>👑 Premium (${epoca.premium}x)</td>
+                            <td style="text-align: right; font-weight: bold;">R$ ${pPrem.toFixed(2).replace('.', ',')}</td>
+                        </tr>
+                    </table>
+                    <div class="estrategia">${epoca.estrategia}</div>
+                `;
+                epocasContainer.appendChild(epocaBloco);
+            });
+
+            // Guia de markup
+            document.getElementById('info_custo_unitario').innerHTML = `<strong>Custo unitário da peça: R$ ${custoUnit.toFixed(2).replace('.', ',')}</strong>`;
+
+            const guiaMarkup = document.getElementById('guia_markup');
+            guiaMarkup.innerHTML = '';
+
+            GUIA_MARKUP.forEach(markup => {
+                const faixas = markup.faixa.replace('x', '').split('a');
+                const mn = parseFloat(faixas[0].trim());
+                const mx = parseFloat(faixas[1].trim());
+                const precoMin = custoUnit * mn;
+                const precoMax = custoUnit * mx;
+
+                const markupItem = document.createElement('div');
+                markupItem.className = 'markup-item';
+                markupItem.innerHTML = `
+                    <h3>${markup.faixa} — R$ ${precoMin.toFixed(2).replace('.', ',')} a R$ ${precoMax.toFixed(2).replace('.', ',')}</h3>
+                    <div class="titulo">${markup.titulo}</div>
+                    <div class="descricao">${markup.descricao}</div>
+                `;
+                guiaMarkup.appendChild(markupItem);
+            });
+
+            // Gerar JSON
+            const dadosJSON = {
+                data_geracao: new Date().toLocaleString('pt-BR'),
+                resumo: {
+                    qtd_pecas: qtdPecas,
+                    custo_total: custoTotal,
+                    custo_unitario: custoUnit,
+                    preco_base_markup_2_5: precoBase
+                },
+                custos_detalhados: {
+                    tecido_total: custoTecido,
+                    tecido_unitario: tecUnit,
+                    corte_costura_total: custoCorte,
+                    corte_costura_unit: corteUnit,
+                    estampas_total: custoEstampas,
+                    estampas_unit: estUnit,
+                    tags_total: custoTags,
+                    tags_unit: tagUnit,
+                    adesivos_total: custoAdesivos,
+                    adesivos_unit: adeUnit,
+                    embalagem_total: custoEmbalagem,
+                    embalagem_unit: embUnit
+                },
+                precificacao_por_epoca: {},
+                legenda: {
+                    liquidação: "Markup reduzido para liquidações e promoções",
+                    normal: "Markup padrão de referência",
+                    acima_media: "Acima da média para peças exclusivas",
+                    premium: "Markup máximo para peças premium"
+                }
+            };
+
+            EPOCAS.forEach(epoca => {
+                dadosJSON.precificacao_por_epoca[epoca.nome] = {
+                    liquidação: custoUnit *epoca.liquidação,
+                    normal: custoUnit *epoca.normal,
+                    acima_media: custoUnit *epoca.acimaMedia,
+                    premium: custoUnit *epoca.premium
+                };
+            });
+
+            const jsonStr = JSON.stringify(dadosJSON, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            document.getElementById('btn_download').href = url;
+            document.getElementById('btn_download').download = 'precificacao.json';
+
+            // Scroll suave para o resultado
+            document.getElementById('resultado').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
