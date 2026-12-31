@@ -4,7 +4,7 @@ import { SlidersHorizontal } from "lucide-react";
 import type { Parametros } from "@/lib/pricing";
 import { custoUnitarioItens } from "@/lib/pricing";
 import { GUIA_MARKUP } from "@/lib/presets";
-import { formatBRL } from "@/lib/format";
+import { formatBRL, formatNumero } from "@/lib/format";
 import { Badge, Card, CardHeader, NumberField, Slider } from "./ui";
 import { cn } from "@/lib/utils";
 
@@ -127,8 +127,8 @@ export function EstrategiaEditor({ params, onMudar }: Props) {
         </div>
 
         <p className="rounded-lg border border-white/8 bg-white/[0.02] p-2.5 text-[11px] leading-snug text-slate-400">
-          Markup de <span className="num font-semibold text-slate-200">{params.markupAlvo.toFixed(1)}x</span>{" "}
-          significa vender por {params.markupAlvo.toFixed(1)}× o custo. Com o custo por peça atual o preço de
+          Markup de <span className="num font-semibold text-slate-200">{formatNumero(params.markupAlvo, 1)}x</span>{" "}
+          significa vender por {formatNumero(params.markupAlvo, 1)}× o custo. Com o custo por peça atual o preço de
           markup seria{" "}
           <span className="num font-semibold text-slate-200">{formatBRL(precoMarkup)}</span>, antes das taxas
           do canal.

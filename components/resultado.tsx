@@ -11,7 +11,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { ResultadoPrecificacao } from "@/lib/pricing";
-import { formatBRL, formatPct } from "@/lib/format";
+import { formatBRL, formatNumero, formatPct } from "@/lib/format";
 import { Badge, Card, Stat } from "./ui";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ export function ResultadoDestaque({ resultado }: { resultado: ResultadoPrecifica
             <Badge tone={margemBoa ? "success" : resultado.margemRealPct >= 15 ? "warning" : "danger"}>
               margem {formatPct(resultado.margemRealPct)}
             </Badge>
-            <Badge tone="info">markup {resultado.markupEfetivo.toFixed(2)}x</Badge>
+            <Badge tone="info">markup {formatNumero(resultado.markupEfetivo, 2)}x</Badge>
             <Badge tone="neutral">gôndola {formatBRL(resultado.precoGondola)}</Badge>
           </div>
         </div>

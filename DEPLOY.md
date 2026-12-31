@@ -1,31 +1,55 @@
 # Deploy na Vercel
 
-Guia do deploy deste app (Next.js) na Vercel — plano Hobby, custo zero.
+App Next.js rodando no plano **Hobby (gratuito)**.
 
-## Opção 1 — painel da Vercel (recomendado)
+## URLs
 
-1. Acesse [vercel.com/new](https://vercel.com/new) e conecte sua conta do GitHub.
-2. Selecione o repositório `ckrsktx/agente-precificacao`.
-3. Configurações (a Vercel já detecta tudo automaticamente):
-   - **Framework Preset**: Next.js
-   - **Root Directory**: `./`
-   - **Build Command**: `next build`
-   - **Output Directory**: `.next`
-   - **Install Command**: `npm install`
-   - **Environment Variables**: nenhuma é obrigatória
-4. Clique em **Deploy**. O primeiro build leva ~1 minuto.
-5. A URL de produção fica no formato `https://agente-precificacao.vercel.app`.
+| Ambiente | URL |
+| --- | --- |
+| Produção | <https://agente-precificacao-flax.vercel.app> |
+| Alias do time | <https://agente-precificacao-ckrsktx.vercel.app> |
+| Painel | <https://vercel.com/ckrsktx/agente-precificacao> |
 
-Todo `push` na branch de produção (`main`) gera um novo deploy automático, e cada Pull Request recebe
-uma *Preview URL* própria.
+Projeto: `agente-precificacao` (`prj_5YiTdU2DUzbggXGcITiQzW0EcjkD`) · time `ckrsktx`
+(`team_blV14U1n28igBZGPiZRSUlhP`) · framework `nextjs` · região `iad1`.
 
-## Opção 2 — CLI da Vercel
+## Estado atual: build a partir do GitHub (sem integração Git)
+
+A conta Vercel **não tem a conexão com o GitHub habilitada** (`Login Connection`). Sem ela a Vercel não
+consegue importar o repositório, então o deploy foi montado assim:
+
+- **Install Command**:
+  `curl -fsSL https://codeload.github.com/ckrsktx/agente-precificacao/tar.gz/<commit>|tar xz --strip-components=1&&npm i`
+- **Build Command**: `npx next build`
+
+Ou seja: a Vercel baixa o código direto do GitHub no momento do build e roda o `next build` normal.
+Nada de código é duplicado — a fonte é sempre o repositório.
+
+### Como publicar uma atualização
+
+1. Faça `git push` na branch `arena/c02ed753-agente-precificacao`.
+2. Pegue o commit novo: `git rev-parse HEAD`.
+3. Na Vercel, **Settings → Build & Development Settings → Install Command**, troque o SHA pelo novo.
+4. **Deployments → Redeploy** (ou um novo deploy por API/CLI).
+
+## Recomendado: ativar deploy automático por Git (1 clique)
+
+1. Acesse <https://vercel.com/account/login-connections> e conecte sua conta do **GitHub** (`ckrsktx`).
+2. Instale o app da Vercel no repositório em <https://github.com/apps/vercel>.
+3. No projeto: **Settings → Git → Connect Git Repository** → selecione
+   `ckrsktx/agente-precificacao` e a branch de produção.
+4. **Settings → Build & Development Settings**: deixe Install Command e Build Command **vazios**
+   (a Vercel detecta Next.js sozinha).
+5. Deploy. A partir daí, cada `push` na branch de produção publica automaticamente e cada Pull Request
+   ganha uma *Preview URL*.
+
+## Opção CLI
 
 ```bash
 npm i -g vercel
 vercel login
-vercel            # deploy de preview
-vercel --prod     # deploy de produção
+vercel link          # aponta para o projeto agente-precificacao
+vercel --prod
 ```
 
 ## Variáveis de ambiente
@@ -33,44 +57,44 @@ vercel --prod     # deploy de produção
 Nenhuma obrigatória. As APIs públicas usadas (BrasilAPI, Banco Central, AwesomeAPI, Frankfurter,
 open.er-api) não exigem chave.
 
-Opcional:
-
 | Variável | Uso |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Domínio público usado em metadados de compartilhamento |
+| `NEXT_PUBLIC_SITE_URL` | Opcional: domínio público em metadados de compartilhamento |
 
 ## Como as APIs se comportam na Vercel
 
-- A rota `/api/indicadores` roda como função server-side, com `revalidate = 1800` (cache de 30 min) e
-  `Cache-Control: s-maxage=1800, stale-while-revalidate=86400` na CDN da Vercel.
-- Cada consulta tem timeout de 7 segundos. Se todas as fontes falharem, a rota responde **200** com
-  valores de referência (`aoVivo: false`) — a interface mostra o badge “referência” e nunca quebra.
-- Não há cron, banco de dados ou funções de longa duração: o app fica dentro do plano gratuito.
+- `/api/indicadores` roda como função server-side com `revalidate = 1800` e
+  `Cache-Control: s-maxage=1800, stale-while-revalidate=86400` (cache na CDN).
+- Cada consulta externa tem timeout de 7s e a rota tenta fontes em cascata
+  (BrasilAPI/BCB → AwesomeAPI → Frankfurter → open.er-api).
+- Se todas falharem, a rota responde **200** com valores de referência (`aoVivo: false`) e a interface
+  mostra o badge “referência” — o cálculo nunca quebra.
+- Sem cron, sem banco, sem funções de longa duração: tudo dentro do plano gratuito.
 
 ## Domínio próprio
 
-1. No projeto da Vercel, abra **Settings → Domains → Add**.
+1. Projeto → **Settings → Domains → Add**.
 2. Informe o domínio (ex.: `precifica.seudominio.com.br`).
-3. No seu provedor de DNS, crie o registro indicado:
-   - domínio raiz → `A 76.76.21.21`
-   - subdomínio → `CNAME cname.vercel-dns.com`
-4. Aguarde a propagação (normalmente minutos). O HTTPS é emitido automaticamente.
+3. No DNS: domínio raiz → `A 76.76.21.21`; subdomínio → `CNAME cname.vercel-dns.com`.
+4. HTTPS é emitido automaticamente após a propagação.
+
+> Obs.: com **Deployment Protection** ligado, apenas domínios próprios ficam públicos. Se o link
+> `.vercel.app` pedir login, desligue em *Settings → Deployment Protection → Vercel Authentication*.
 
 ## Checklist pós-deploy
 
-- [ ] Página carrega e o preço sugerido aparece com os valores padrão.
-- [ ] Badge dos indicadores mostra **ao vivo** (Selic/IPCA/câmbio vindos das APIs).
-- [ ] Alterar um custo atualiza o preço em tempo real.
-- [ ] Botão **Copiar link** gera URL que restaura os números em outra aba.
-- [ ] Exportações JSON/CSV baixam arquivos válidos.
-- [ ] **Imprimir/PDF** gera relatório legível em papel.
-- [ ] Layout funciona em celular (barra fixa com o preço sugerido).
+- [x] Página carrega com o preço sugerido (R$ 102,59 no cenário padrão).
+- [x] Badge de indicadores em **ao vivo** (Selic, CDI, IPCA, dólar e euro vindos das APIs).
+- [x] Alterar um custo recalcula preço, margem e cenários em tempo real.
+- [x] Copiar link restaura os números em outra aba.
+- [x] Exportações JSON/CSV e impressão em PDF.
+- [x] Layout responsivo com barra fixa de preço no celular.
 
 ## Solução de problemas
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| Build falha em `typecheck` | erro de TypeScript | rode `npm run typecheck` localmente |
-| Indicadores sempre “referência” | rede/API instável no build | é esperado no fallback; a tela continua funcional |
-| 404 no deploy | arquivos fora do repositório | confirme que `app/` e `package.json` estão na raiz |
-| Deploy não atualiza | push em outra branch | faça push na branch configurada como produção |
+| `NEXT_NO_VERSION` no build | `package.json` ausente na raiz enviada | garanta o download do repo no *Install Command* |
+| Indicadores sempre “referência” | API externa fora ou bloqueio de rede | o fallback é esperado; a tela segue funcional |
+| Link `.vercel.app` pede login | Deployment Protection ligado | desligue a proteção em Settings |
+| Deploy não atualiza | SHA antigo no Install Command | atualize o SHA e faça Redeploy |

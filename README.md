@@ -4,6 +4,9 @@ App web de **precificação de confecção têxtil** reconstruído do zero com s
 unitário, markup, margem real, impostos, taxas de marketplace, ponto de equilíbrio, custo financeiro do
 estoque e preço em dólar/euro — com indicadores econômicos vindos de **APIs públicas e gratuitas**.
 
+**No ar:** <https://agente-precificacao-flax.vercel.app>
+**Código:** <https://github.com/ckrsktx/agente-precificacao>
+
 > Substitui a versão 1 (HTML/CSS/JS em arquivo único, preservada em [`legacy/index-v1.html`](legacy/index-v1.html)).
 
 ---
@@ -65,13 +68,12 @@ Requisitos: Node.js 20.9+ (recomendado 22).
 
 ## ☁️ Deploy na Vercel
 
-O projeto é detectado automaticamente como **Next.js** — não precisa de configuração de build.
+Projeto **Next.js** detectado automaticamente — sem configuração de build e sem variáveis de ambiente.
 
-1. Importe o repositório em [vercel.com/new](https://vercel.com/new).
-2. Framework preset: **Next.js** · Build command: `next build` · Root directory: `./`.
-3. Deploy. Não há variáveis de ambiente obrigatórias.
+- Produção: <https://agente-precificacao-flax.vercel.app>
+- Projeto na Vercel: `agente-precificacao` (time `ckrsktx`, plano Hobby)
 
-Detalhes e checklist em [`DEPLOY.md`](DEPLOY.md).
+Estado atual do deploy e como ativar o deploy automático por Git em [`DEPLOY.md`](DEPLOY.md).
 
 ## 🗂 Estrutura
 

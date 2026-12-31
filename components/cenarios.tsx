@@ -4,7 +4,7 @@ import { useState } from "react";
 import { CalendarRange, ChevronDown } from "lucide-react";
 import type { CenarioSazonal, Parametros } from "@/lib/pricing";
 import { EPOCAS } from "@/lib/pricing";
-import { formatBRL, formatPct } from "@/lib/format";
+import { formatBRL, formatNumero, formatPct } from "@/lib/format";
 import { Badge, Card } from "./ui";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +51,7 @@ export function CenariosSazonais({
                 <p className="text-xs font-semibold text-slate-200">
                   <span aria-hidden>{epoca.emoji}</span> {epoca.nome}
                 </p>
-                <Badge tone="neutral">{epoca.normal.toFixed(1)}x normal</Badge>
+                <Badge tone="neutral">{formatNumero(epoca.normal, 1)}x normal</Badge>
               </div>
               <ul className="space-y-1">
                 {itens.map((item) => {
@@ -65,7 +65,7 @@ export function CenariosSazonais({
                       )}
                     >
                       <span className="flex items-center gap-1">
-                        <span className="num w-9 text-slate-500">{item.markup.toFixed(1)}x</span>
+                        <span className="num w-9 text-slate-500">{formatNumero(item.markup, 1)}x</span>
                         {item.faixa}
                       </span>
                       <span className="flex items-center gap-2">

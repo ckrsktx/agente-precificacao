@@ -480,19 +480,34 @@ function gerarAlertas(input: AlertasInput): string[] {
   return alertas;
 }
 
-/** Preço necessário em cada canal para manter a mesma margem-alvo. */
+/**
+ * Preço necessário em cada canal para manter a mesma margem-alvo.
+ * O imposto sobre a venda é o mesmo em qualquer canal e entra na conta.
+ */
 export function precoPorCanal(
   custoBase: number,
   margemAlvoPct: number,
   canais: Array<{ id: string; nome: string; comissaoPct: number; cartaoPct: number; freteGratisUnit: number }>,
-): Array<{ id: string; nome: string; pctVariavel: number; preco: number }> {
+  impostoPct = 0,
+): Array<{
+  id: string;
+  nome: string;
+  taxasCanalPct: number;
+  impostoPct: number;
+  pctVariavel: number;
+  preco: number;
+}> {
+  const imposto = Math.max(0, num(impostoPct));
   return canais.map((canal) => {
-    const pctVariavel = (canal.comissaoPct + canal.cartaoPct) / 100;
+    const taxasCanal = Math.max(0, num(canal.comissaoPct)) + Math.max(0, num(canal.cartaoPct));
+    const pctVariavel = (taxasCanal + imposto) / 100;
     const preco = precoParaMargem(custoBase + canal.freteGratisUnit, pctVariavel, margemAlvoPct / 100);
     return {
       id: canal.id,
       nome: canal.nome,
-      pctVariavel: arredondar(canal.comissaoPct + canal.cartaoPct, 2),
+      taxasCanalPct: arredondar(taxasCanal, 2),
+      impostoPct: arredondar(imposto, 2),
+      pctVariavel: arredondar(taxasCanal + imposto, 2),
       preco: Number.isFinite(preco) ? arredondar(preco, 2) : 0,
     };
   });
