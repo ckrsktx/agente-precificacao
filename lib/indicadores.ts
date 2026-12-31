@@ -119,6 +119,10 @@ export async function buscarIndicadores(): Promise<Indicadores> {
   if (ipca.status === "fulfilled" && ipca.value > 0) {
     valores.ipca12m = ipca.value;
     fontes.push("BCB SGS 13522");
+  } else if (valores.ipcaMensal > 0) {
+    // A BrasilAPI publica o IPCA acumulado em 12 meses; serve de reserva.
+    valores.ipca12m = valores.ipcaMensal;
+    fontes.push("BrasilAPI (IPCA 12m)");
   } else {
     avisos.push("IPCA 12 meses indisponível no momento.");
   }
