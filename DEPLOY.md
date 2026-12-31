@@ -1,219 +1,100 @@
-#  GUIA COMPLETO: Deploy no GitHub + Cloudflare Pages
+# Deploy na Vercel
 
-## O que vamos fazer?
+App Next.js rodando no plano **Hobby (gratuito)**.
 
-Transformar o Agente de Precificação em um site estático hospedado gratuitamente no Cloudflare Pages, com deploy automático via GitHub.
+## URLs
 
-**Custo:** R$ 0 (gratuito)
-**Tempo:** ~10 minutos
-**Resultado:** URL pública tipo `https://seu-agente.pages.dev`
+| Ambiente | URL |
+| --- | --- |
+| Produção | <https://agente-precificacao-flax.vercel.app> |
+| Alias do time | <https://agente-precificacao-ckrsktx.vercel.app> |
+| Painel | <https://vercel.com/ckrsktx/agente-precificacao> |
 
----
+Projeto: `agente-precificacao` (`prj_5YiTdU2DUzbggXGcITiQzW0EcjkD`) · time `ckrsktx`
+(`team_blV14U1n28igBZGPiZRSUlhP`) · framework `nextjs` · região `iad1`.
 
-## PARTE 1: Preparar os arquivos
+## Estado atual: build a partir do GitHub (sem integração Git)
 
-### Arquivos necessários:
+A conta Vercel **não tem a conexão com o GitHub habilitada** (`Login Connection`). Sem ela a Vercel não
+consegue importar o repositório, então o deploy foi montado assim:
 
-```
-agente_precificacao-web/
-├── index.html      ← O site completo (HTML + CSS + JS)
-├── .gitignore      ← Arquivos ignorados
-└── README.md       ← Documentação
-```
+- **Install Command**:
+  `curl -fsSL https://codeload.github.com/ckrsktx/agente-precificacao/tar.gz/<commit>|tar xz --strip-components=1&&npm i`
+- **Build Command**: `npx next build`
 
-### Verifique se está tudo certo:
+Ou seja: a Vercel baixa o código direto do GitHub no momento do build e roda o `next build` normal.
+Nada de código é duplicado — a fonte é sempre o repositório.
 
-1. Abra o `index.html` no navegador
-2. Preencha os campos e clique em Calcular
-3. Confirme que funciona antes de subir
+### Como publicar uma atualização
 
----
+1. Faça `git push` na branch `arena/c02ed753-agente-precificacao`.
+2. Pegue o commit novo: `git rev-parse HEAD`.
+3. Na Vercel, **Settings → Build & Development Settings → Install Command**, troque o SHA pelo novo.
+4. **Deployments → Redeploy** (ou um novo deploy por API/CLI).
 
-## PARTE 2: Criar repositório no GitHub
+## Recomendado: ativar deploy automático por Git (1 clique)
 
-### Passo 2.1: Criar conta no GitHub (se não tiver)
+1. Acesse <https://vercel.com/account/login-connections> e conecte sua conta do **GitHub** (`ckrsktx`).
+2. Instale o app da Vercel no repositório em <https://github.com/apps/vercel>.
+3. No projeto: **Settings → Git → Connect Git Repository** → selecione
+   `ckrsktx/agente-precificacao` e a branch de produção.
+4. **Settings → Build & Development Settings**: deixe Install Command e Build Command **vazios**
+   (a Vercel detecta Next.js sozinha).
+5. Deploy. A partir daí, cada `push` na branch de produção publica automaticamente e cada Pull Request
+   ganha uma *Preview URL*.
 
-1. Acesse https://github.com
-2. Clique em **Sign up**
-3. Crie sua conta gratuita
-
-### Passo 2.2: Criar novo repositório
-
-1. Clique no **+** no canto superior direito → **New repository**
-2. Preencha:
-   - **Repository name**: `agente-precificacao` (ou outro nome)
-   - **Description**: "Calculadora de precificação para confecção têxtil"
-   - **Public** (marcado)
-   - **Add a README file**: NÃO marcar (já temos o nosso)
-3. Clique em **Create repository**
-
-### Passo 2.3: Subir arquivos via navegador (mais fácil)
-
-1. Na página do repositório criado, clique em **uploading an existing file**
-2. Arraste os 3 arquivos:
-   - `index.html`
-   - `.gitignore`
-   - `README.md`
-3. Em "Commit changes", digite: "Primeiro commit"
-4. Clique em **Commit changes**
-
-### Passo 2.4: Ou via Git (se preferir terminal)
-
-Abra o terminal na pasta dos arquivos:
+## Opção CLI
 
 ```bash
-git init
-git add .
-git commit -m "Primeiro commit - Agente de Precificação"
-git branch -M main
-git remote add origin https://github.com/SEU_USUARIO/agente-precificacao.git
-git push -u origin main
+npm i -g vercel
+vercel login
+vercel link          # aponta para o projeto agente-precificacao
+vercel --prod
 ```
 
-Substitua `SEU_USUARIO` pelo seu nome de usuário no GitHub.
+## Variáveis de ambiente
 
----
+Nenhuma obrigatória. As APIs públicas usadas (BrasilAPI, Banco Central, AwesomeAPI, Frankfurter,
+open.er-api) não exigem chave.
 
-## PARTE 3: Deploy no Cloudflare Pages
+| Variável | Uso |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Opcional: domínio público em metadados de compartilhamento |
 
-### Passo 3.1: Criar conta no Cloudflare (se não tiver)
+## Como as APIs se comportam na Vercel
 
-1. Acesse https://dash.cloudflare.com
-2. Clique em **Sign up**
-3. Confirme o email
+- `/api/indicadores` roda como função server-side com `revalidate = 1800` e
+  `Cache-Control: s-maxage=1800, stale-while-revalidate=86400` (cache na CDN).
+- Cada consulta externa tem timeout de 7s e a rota tenta fontes em cascata
+  (BrasilAPI/BCB → AwesomeAPI → Frankfurter → open.er-api).
+- Se todas falharem, a rota responde **200** com valores de referência (`aoVivo: false`) e a interface
+  mostra o badge “referência” — o cálculo nunca quebra.
+- Sem cron, sem banco, sem funções de longa duração: tudo dentro do plano gratuito.
 
-### Passo 3.2: Criar aplicação Pages
+## Domínio próprio
 
-1. No menu lateral, clique em **Workers & Pages**
-2. Clique em **Create application**
-3. Clique na aba **Pages**
-4. Clique em **Connect to Git**
+1. Projeto → **Settings → Domains → Add**.
+2. Informe o domínio (ex.: `precifica.seudominio.com.br`).
+3. No DNS: domínio raiz → `A 76.76.21.21`; subdomínio → `CNAME cname.vercel-dns.com`.
+4. HTTPS é emitido automaticamente após a propagação.
 
-### Passo 3.3: Conectar GitHub
+> Obs.: com **Deployment Protection** ligado, apenas domínios próprios ficam públicos. Se o link
+> `.vercel.app` pedir login, desligue em *Settings → Deployment Protection → Vercel Authentication*.
 
-1. Clique em **Authorize Cloudflare Pages**
-2. Autorize o acesso ao GitHub
-3. Selecione **All repositories** ou escolha o repositório específico
-4. Clique em **Install**
+## Checklist pós-deploy
 
-### Passo 3.4: Configurar o projeto
+- [x] Página carrega com o preço sugerido (R$ 102,59 no cenário padrão).
+- [x] Badge de indicadores em **ao vivo** (Selic, CDI, IPCA, dólar e euro vindos das APIs).
+- [x] Alterar um custo recalcula preço, margem e cenários em tempo real.
+- [x] Copiar link restaura os números em outra aba.
+- [x] Exportações JSON/CSV e impressão em PDF.
+- [x] Layout responsivo com barra fixa de preço no celular.
 
-1. Selecione o repositório `agente-precificacao`
-2. Clique em **Begin setup**
-3. Preencha:
-   - **Project name**: `agente-precificacao` (ou outro)
-   - **Production branch**: `main`
-   - **Framework preset**: `None`
-   - **Build command**: (deixe VAZIO)
-   - **Build output directory**: `/`
-   - **Root directory**: `/`
-4. Clique em **Save and Deploy**
+## Solução de problemas
 
-### Passo 3.5: Aguardar deploy
-
-1. O Cloudflare vai clonar o repositório
-2. Fazer deploy do `index.html`
-3. Em ~1 minuto, o status muda para **Active**
-4. Clique no link gerado (ex: `https://agente-precificacao.pages.dev`)
-
----
-
-## PARTE 4: Testar o site
-
-1. Abra a URL gerada pelo Cloudflare
-2. Preencha os campos:
-   - Custo total do tecido: R$ 335
-   - Quantidade de peças: 10
-   - Outros custos: 0
-3. Clique em **Calcular Precificação**
-4. Confira os resultados
-
----
-
-## PARTE 5: Domínio personalizado (opcional)
-
-### Se você tem um domínio:
-
-1. No Cloudflare Pages, vá em **Custom domains**
-2. Clique em **Set up a custom domain**
-3. Digite: `precificacao.seudominio.com.br`
-4. Clique em **Continue**
-5. O Cloudflare cria o registro DNS automaticamente
-6. Aguarde ~5 minutos para propagar
-
-### Se NÃO tem domínio:
-
-Use a URL gratuita do Cloudflare:
-- `https://agente-precificacao.pages.dev`
-
-Funciona perfeitamente!
-
----
-
-## PARTE 6: Fazer atualizações
-
-### Quando quiser mudar algo no site:
-
-1. Edite o `index.html` localmente
-2. Faça commit e push:
-
-```bash
-git add .
-git commit -m "Descrição da mudança"
-git push
-```
-
-3. O Cloudflare detecta o push automaticamente
-4. Faz deploy em ~1 minuto
-5. O site já está atualizado!
-
----
-
-##  RESUMO RÁPIDO
-
-```
-1. GitHub: Criar repositório + subir arquivos
-2. Cloudflare: Conectar Git + configurar + deploy
-3. Pronto: Site online em 5 minutos!
-```
-
----
-
-## 🐛 PROBLEMAS COMUNS
-
-### "Build failed"
-- Causa: Algum erro no HTML/JS
-- Solução: Teste o `index.html` localmente antes de subir
-
-### "Site não carrega"
-- Causa: Arquivo `index.html` não está na raiz
-- Solução: Verifique se o arquivo está no root do repositório
-
-### "Deploy não atualiza"
-- Causa: Push não foi no branch `main`
-- Solução: Confirme que está fazendo push no branch correto
-
-### "Domínio não funciona"
-- Causa: DNS ainda não propagou
-- Solução: Aguarde até 24h (geralmente 5 minutos)
-
----
-
-##  VANTAGENS DO CLOUDFLARE PAGES
-
-- ✅ **Gratuito**: 500 builds/mês, 100GB bandwidth
-- ✅ **Rápido**: CDN global (200+ locais)
-- ✅ **HTTPS automático**: Certificado SSL grátis
-- ✅ **Deploy automático**: Push no Git = deploy
-- ✅ **Domínio grátis**: `.pages.dev`
-- ✅ **Sem servidor**: HTML estático, zero manutenção
-
----
-
-##  PRONTO!
-
-Seu Agente de Precificação está online e funcionando!
-
-**URL de exemplo:** `https://agente-precificacao.pages.dev`
-
-Compartilhe com seus clientes e comece a usar!
+| Sintoma | Causa provável | Solução |
+| --- | --- | --- |
+| `NEXT_NO_VERSION` no build | `package.json` ausente na raiz enviada | garanta o download do repo no *Install Command* |
+| Indicadores sempre “referência” | API externa fora ou bloqueio de rede | o fallback é esperado; a tela segue funcional |
+| Link `.vercel.app` pede login | Deployment Protection ligado | desligue a proteção em Settings |
+| Deploy não atualiza | SHA antigo no Install Command | atualize o SHA e faça Redeploy |

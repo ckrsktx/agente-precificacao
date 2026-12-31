@@ -1,16 +1,37 @@
-# Editor
+# dependências
+node_modules/
+
+# build do Next.js
+.next/
+out/
+build/
+dist/
+
+# Vercel
+.vercel/
+
+# ambiente
+.env
+.env.*
+!.env.example
+
+# tipos gerados
+next-env.d.ts
+*.tsbuildinfo
+
+# editor / OS
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS
 .DS_Store
 Thumbs.db
 
-# Temp
+# logs e temporários
+*.log
 *.tmp
 *.bak
+coverage/
 
-# Local testing
+# local testing
 __pycache__/
